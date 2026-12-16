@@ -41,7 +41,7 @@ final class UnverifiedBacklogCheckTest extends TestCase
     #[DataProvider('backlogs')]
     public function testTheStatusFollowsTheCountAndTheAgeOfTheBacklog(int $count, ?string $age, HealthStatus $expected): void
     {
-        $oldest = null === $age ? null : (new \DateTimeImmutable(self::NOW))->modify($age);
+        $oldest = null === $age ? null : new \DateTimeImmutable(self::NOW . ' ' . $age);
 
         self::assertSame($expected, $this->check(new UnverifiedBacklog($count, $oldest))->run()->status);
     }
