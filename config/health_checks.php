@@ -15,7 +15,9 @@ use function Symfony\Component\DependencyInjection\Loader\Configurator\service;
 return static function (ContainerConfigurator $container): void {
     $services = $container->services();
 
-    $services->set('tmonier_company_verification.verification.unverified_backlog_counter', DbalUnverifiedBacklogCounter::class);
+    $services->set('tmonier_company_verification.verification.unverified_backlog_counter', DbalUnverifiedBacklogCounter::class)
+        ->args([service('database_connection')])
+    ;
     $services
         ->set('tmonier_company_verification.health.unverified_backlog', UnverifiedBacklogCheck::class)
         ->args([service('tmonier_company_verification.verification.unverified_backlog_counter'), service('clock')])

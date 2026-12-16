@@ -119,6 +119,19 @@ Ce plugin vérifie qu'une entreprise existe et que son numéro de TVA est valide
 - Les services publics ont leur propre disponibilité et leurs propres limites de débit ; le plugin ne met pas les requêtes en file ni ne les limite.
 - Le résultat indique qu'un identifiant est connu d'un service au moment du contrôle. Ce n'est pas une preuve de l'identité de la personne qui s'est inscrite, ni un conseil juridique ou de conformité.
 
+## Sondes de santé
+
+Si [`tmonier/sylius-platform-health-plugin`](https://github.com/thibmonier/sylius-platform-health-plugin) (`^0.5`) est installé, le plugin affiche une sonde dans la catégorie **Plugins** de la page de santé, du tableau de bord et de `tmonier:health:check`. Le plugin de santé n'est que suggéré : sans lui, rien n'est chargé et rien ne change.
+
+| Identifiant | Mesure | `ok` | `warning` | `critical` |
+|---|---|---|---|---|
+| `company_verification.unverified_backlog` | entreprises dont la dernière vérification est `not_verified` (registre ou VIES injoignable) depuis plus de 24 h | 0 | au moins 1 | au moins 50, ou la plus ancienne depuis plus de 7 jours (cron arrêté, registre ou VIES en panne) |
+
+- Lecture seule, une requête agrégée sur l'index `(company_id, id)` existant (même jointure que `findCompanyIdsToVerify`), aucune entité chargée, aucune migration. Au-delà de 500, le résumé affiche « 500+ ».
+- Les entreprises jamais vérifiées (aucune vérification) ne sont pas comptées : la sonde surveille la vérification qui n'a pas pu aboutir, pas les entreprises qui attendent un premier passage.
+- Le résumé donne un nombre et un âge en jours seulement : jamais de nom, de SIREN ni de numéro de TVA. Un résultat autre que `ok` renvoie vers la grille des entreprises.
+- Une sonde dont la requête échoue répond `unknown` (la cause va au journal, pas à la page).
+
 ## Développement
 
 ```bash

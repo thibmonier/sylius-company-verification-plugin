@@ -21,5 +21,9 @@ tmonier_company_verification:
     validation:
         vat_number: "Ce numéro de TVA n'est pas valide (code pays suivi du numéro, par exemple FR40303265045)."
         registration_number: "Ce SIREN ou SIRET n'est pas valide (9 ou 14 chiffres, avec une clé correcte)."
+    health:
+        unverified_backlog:
+            ok: "Aucune entreprise non vérifiée depuis plus de 24 h"
+            unverified: "%count% entreprises non vérifiées depuis plus de 24 h (la plus ancienne depuis %days% jours) : le cron de vérification tourne-t-il, le registre et VIES répondent-ils ?"
     flash:
         done: "L'entreprise a été vérifiée à nouveau."
