@@ -71,6 +71,35 @@ final class HealthProbeTest extends KernelTestCase
         self::assertSame(HealthStatus::Critical, $this->probeStatus());
     }
 
+    public function testACompanyNeverVerifiedAndCreatedMoreThanADayAgoMakesTheProbeWarn(): void
+    {
+        $this->neverVerifiedCompanies(1, $this->ago('-25 hours'));
+
+        self::assertSame(HealthStatus::Warning, $this->probeStatus());
+    }
+
+    public function testACompanyNeverVerifiedAndCreatedLessThanADayAgoIsStillOk(): void
+    {
+        $this->neverVerifiedCompanies(1, $this->ago('-23 hours'));
+
+        self::assertSame(HealthStatus::Ok, $this->probeStatus());
+    }
+
+    public function testASingleCompanyNeverVerifiedAndCreatedMoreThanSevenDaysAgoMakesTheProbeCritical(): void
+    {
+        $this->neverVerifiedCompanies(1, $this->ago('-8 days'));
+
+        self::assertSame(HealthStatus::Critical, $this->probeStatus());
+    }
+
+    public function testFortyNineNotVerifiedAndOneNeverVerifiedCompanyMakeTheProbeCritical(): void
+    {
+        $this->unverifiedCompanies(49, $this->ago('-25 hours'));
+        $this->neverVerifiedCompanies(1, $this->ago('-25 hours'), 50);
+
+        self::assertSame(HealthStatus::Critical, $this->probeStatus());
+    }
+
     private function ago(string $modifier): string
     {
         return (new \DateTimeImmutable($modifier))->format('Y-m-d H:i:s');

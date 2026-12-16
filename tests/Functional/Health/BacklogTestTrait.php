@@ -38,13 +38,13 @@ trait BacklogTestTrait
         }
     }
 
-    /** A company numbered from 1, never verified until verify() is called. */
-    private function company(int $number): int
+    /** A company numbered from 1, never verified until verify() is called; created long ago unless told otherwise. */
+    private function company(int $number, string $createdAt = '2026-01-01 00:00:00'): int
     {
         $id = self::FIRST_COMPANY_ID + $number;
         $this->connection()->executeStatement(
             'INSERT INTO tmonier_company (id, code, name, enabled, created_at) VALUES (?, ?, ?, TRUE, ?)',
-            [$id, 'HEALTH_' . $number, 'Health ' . $number, '2026-01-01 00:00:00'],
+            [$id, 'HEALTH_' . $number, 'Health ' . $number, $createdAt],
         );
 
         return $id;
@@ -64,6 +64,14 @@ trait BacklogTestTrait
     {
         for ($number = $from; $number < $from + $count; ++$number) {
             $this->verify($this->company($number), 'not_verified', 'not_verified', $verifiedAt);
+        }
+    }
+
+    /** $count companies, numbered from $from, created at the given date and never verified (no verification at all). */
+    private function neverVerifiedCompanies(int $count, string $createdAt, int $from = 1): void
+    {
+        for ($number = $from; $number < $from + $count; ++$number) {
+            $this->company($number, $createdAt);
         }
     }
 }

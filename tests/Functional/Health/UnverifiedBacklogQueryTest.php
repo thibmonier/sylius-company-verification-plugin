@@ -35,11 +35,34 @@ final class UnverifiedBacklogQueryTest extends KernelTestCase
         self::assertEquals(new UnverifiedBacklog(0, null), $this->backlog());
     }
 
-    public function testACompanyNeverVerifiedIsNotCounted(): void
+    public function testACompanyCreatedForExactlyTwentyFourHoursAndNeverVerifiedIsNotCounted(): void
     {
-        $this->company(1);
+        $this->company(1, self::LIMIT);
 
         self::assertEquals(new UnverifiedBacklog(0, null), $this->backlog());
+    }
+
+    public function testACompanyCreatedForTwentyFourHoursAndOneSecondAndNeverVerifiedIsCountedFromItsCreation(): void
+    {
+        $this->company(1, '2026-12-14 11:59:59');
+
+        self::assertEquals(new UnverifiedBacklog(1, new \DateTimeImmutable('2026-12-14 11:59:59')), $this->backlog());
+    }
+
+    public function testACompanyCreatedAfterTheLimitAndNeverVerifiedIsNotCounted(): void
+    {
+        $this->company(1, '2026-12-15 08:00:00');
+
+        self::assertEquals(new UnverifiedBacklog(0, null), $this->backlog());
+    }
+
+    public function testNeverVerifiedAndNotVerifiedCompaniesAreCountedTogetherWithTheOldestAge(): void
+    {
+        $this->verify($this->company(1), 'not_verified', 'valid', '2026-12-10 08:00:00');
+        $this->company(2, '2026-12-05 10:00:00');
+        $this->company(3, '2026-12-13 10:00:00');
+
+        self::assertEquals(new UnverifiedBacklog(3, new \DateTimeImmutable('2026-12-05 10:00:00')), $this->backlog());
     }
 
     public function testAVerificationNotVerifiedForExactlyTwentyFourHoursIsNotCounted(): void
