@@ -125,10 +125,10 @@ Si [`tmonier/sylius-platform-health-plugin`](https://github.com/thibmonier/syliu
 
 | Identifiant | Mesure | `ok` | `warning` | `critical` |
 |---|---|---|---|---|
-| `company_verification.unverified_backlog` | entreprises dont la dernière vérification est `not_verified` (registre ou VIES injoignable) depuis plus de 24 h | 0 | au moins 1 | au moins 50, ou la plus ancienne depuis plus de 7 jours (cron arrêté, registre ou VIES en panne) |
+| `company_verification.unverified_backlog` | entreprises dont la dernière vérification est `not_verified` (registre ou VIES injoignable) depuis plus de 24 h, et entreprises jamais vérifiées créées il y a plus de 24 h | 0 | au moins 1 | au moins 50, ou la plus ancienne depuis plus de 7 jours (cron arrêté, registre ou VIES en panne) |
 
 - Lecture seule, une requête agrégée sur l'index `(company_id, id)` existant (même jointure que `findCompanyIdsToVerify`), aucune entité chargée, aucune migration. Au-delà de 500, le résumé affiche « 500+ ».
-- Les entreprises jamais vérifiées (aucune vérification) ne sont pas comptées : la sonde surveille la vérification qui n'a pas pu aboutir, pas les entreprises qui attendent un premier passage.
+- Une entreprise jamais vérifiée (aucune vérification) compte dès qu'elle a plus de 24 h ; son âge est sa date de création.
 - Le résumé donne un nombre et un âge en jours seulement : jamais de nom, de SIREN ni de numéro de TVA. Un résultat autre que `ok` renvoie vers la grille des entreprises.
 - Une sonde dont la requête échoue répond `unknown` (la cause va au journal, pas à la page).
 

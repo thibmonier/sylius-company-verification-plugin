@@ -125,10 +125,10 @@ If [`tmonier/sylius-platform-health-plugin`](https://github.com/thibmonier/syliu
 
 | Identifier | Measures | `ok` | `warning` | `critical` |
 |---|---|---|---|---|
-| `company_verification.unverified_backlog` | companies whose latest verification is `not_verified` (register or VIES unreachable) for over 24 hours | 0 | at least 1 | at least 50, or the oldest for over 7 days (cron stopped, register or VIES down) |
+| `company_verification.unverified_backlog` | companies whose latest verification is `not_verified` (register or VIES unreachable) for over 24 hours, and companies never verified created over 24 hours ago | 0 | at least 1 | at least 50, or the oldest for over 7 days (cron stopped, register or VIES down) |
 
 - Read-only, one aggregate query on the existing `(company_id, id)` index (same join as `findCompanyIdsToVerify`), no entity loaded, no migration. Counts above 500 read "500+".
-- Companies never verified (no verification at all) are not counted: the probe watches the verification that could not finish, not the companies still waiting for a first run.
+- A company never verified (no verification at all) counts once it was created over 24 hours ago; its age is its creation date.
 - The summary gives a count and an age in days only: never a name, a SIREN or a VAT number. A non-`ok` result links to the companies grid.
 - A probe whose query fails answers `unknown` (the cause goes to the log, not to the page).
 

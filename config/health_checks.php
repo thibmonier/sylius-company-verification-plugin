@@ -6,6 +6,7 @@ use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigura
 use Tmonier\SyliusCompanyVerificationPlugin\Health\UnverifiedBacklogCheck;
 use Tmonier\SyliusCompanyVerificationPlugin\Verification\DbalUnverifiedBacklogCounter;
 
+use function Symfony\Component\DependencyInjection\Loader\Configurator\param;
 use function Symfony\Component\DependencyInjection\Loader\Configurator\service;
 
 /*
@@ -16,7 +17,7 @@ return static function (ContainerConfigurator $container): void {
     $services = $container->services();
 
     $services->set('tmonier_company_verification.verification.unverified_backlog_counter', DbalUnverifiedBacklogCounter::class)
-        ->args([service('database_connection')])
+        ->args([service('doctrine.orm.entity_manager'), param('tmonier_company_accounts.model.company.class')])
     ;
     $services
         ->set('tmonier_company_verification.health.unverified_backlog', UnverifiedBacklogCheck::class)
