@@ -5,6 +5,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-17
+
 ### Added
 - Health probe `company_verification.unverified_backlog` for the [platform health plugin](https://github.com/thibmonier/sylius-platform-health-plugin): companies whose latest verification is "not verified" for over 24 hours, and companies never verified created over 24 hours ago (their age is their creation date); warning from one, critical from 50 in total or when the oldest is over 7 days old. The health plugin is only suggested (`suggest`), never required: the probe is loaded only when it is installed. Read-only aggregate query on the existing `(company_id, id)` index, no migration.
 
